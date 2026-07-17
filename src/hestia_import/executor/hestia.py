@@ -4,6 +4,7 @@ from hestia_import.executor.runner import CommandRunner
 from hestia_import.hestia.client import HestiaClient
 from hestia_import.hestia.inspector import HestiaInspector
 from hestia_import.mail.account_restore import MailAccountRestorer
+from hestia_import.services.backup import BackupService
 from hestia_import.models import (
     MigrationContext,
     MigrationTask,
@@ -107,7 +108,10 @@ class HestiaExecutor:
                 f"Acción no soportada: {task.action}"
             )
 
-        result = handler(task.data)
+        result = handler(
+            task.data,
+            plan,
+        )
 
         if result is None:
             return
@@ -118,7 +122,11 @@ class HestiaExecutor:
     # Usuario
     # ---------------------------------------------------------
 
-    def create_user(self, data: dict):
+    def create_user(
+        self,
+        data: dict,
+        _plan,
+    ):
 
         return self.client.add_user(
             username=data["username"],
@@ -132,7 +140,12 @@ class HestiaExecutor:
     # Dominio Web
     # ---------------------------------------------------------
 
-    def create_domain(self, data: dict):
+    def create_domain(
+        self,
+        data: dict,
+        _plan,
+    ):
+
 
         return self.client.add_domain(
             user=data["user"],
@@ -143,7 +156,12 @@ class HestiaExecutor:
     # Dominio Mail
     # ---------------------------------------------------------
 
-    def create_mail_domain(self, data: dict):
+    def create_mail_domain(
+        self,
+        data: dict,
+        _plan,
+    ):
+
 
         return self.client.add_mail_domain(
             user=data["user"],
@@ -154,7 +172,12 @@ class HestiaExecutor:
     # Alias
     # ---------------------------------------------------------
 
-    def create_alias(self, data: dict):
+    def create_alias(
+        self,
+        data: dict,
+        _plan,
+    ):
+
 
         return self.client.add_alias(
             user=data["user"],
@@ -166,7 +189,12 @@ class HestiaExecutor:
     # Cuenta Mail
     # ---------------------------------------------------------
 
-    def create_mail_account(self, data: dict):
+    def create_mail_account(
+        self,
+        data: dict,
+        _plan,
+    ):
+
 
         return self.client.add_mail_account(
             user=data["user"],
@@ -179,7 +207,12 @@ class HestiaExecutor:
     # Restaurar contraseña
     # ---------------------------------------------------------
 
-    def restore_mail_password(self, data: dict):
+    def restore_mail_password(
+        self,
+        data: dict,
+        _plan,
+    ):
+
 
         if self.runner.dry_run:
 
@@ -207,7 +240,12 @@ class HestiaExecutor:
     # Restaurar Maildir
     # ---------------------------------------------------------
 
-    def restore_maildir(self, data: dict):
+    def restore_maildir(
+        self,
+        data: dict,
+        _plan,
+    ):
+
 
         if self.runner.dry_run:
 
@@ -235,7 +273,12 @@ class HestiaExecutor:
     # Base MySQL
     # ---------------------------------------------------------
 
-    def create_database(self, data: dict):
+    def create_database(
+        self,
+        data: dict,
+        _plan,
+    ):
+
 
         return self.client.add_database(
             user=data["user"],
@@ -248,7 +291,12 @@ class HestiaExecutor:
     # Restaurar Web
     # ---------------------------------------------------------
 
-    def restore_web(self, data: dict):
+    def restore_web(
+        self,
+        data: dict,
+        _plan,
+    ):
+
 
         return [
             "#",
@@ -260,7 +308,12 @@ class HestiaExecutor:
     # SSL
     # ---------------------------------------------------------
 
-    def install_ssl(self, data: dict):
+    def install_ssl(
+        self,
+        data: dict,
+        _plan,
+    ):
+
 
         return self.client.install_ssl(
             user=data["user"],

@@ -1,29 +1,24 @@
-from pathlib import Path
-import shutil
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from hestia_import.services.backup import BackupService
 
 
 class MaildirRestorer:
     """
-    Restaura el Maildir de una cuenta de correo.
+    Restaura el Maildir de una cuenta de correo desde el backup.
     """
 
     def restore(
         self,
+        backup: BackupService,
         source: str,
         destination: str,
     ) -> None:
 
-        source_path = Path(source)
-        destination_path = Path(destination)
-
-        if not source_path.exists():
-            raise FileNotFoundError(source)
-
-        if destination_path.exists():
-            shutil.rmtree(destination_path)
-
-        shutil.copytree(
-            source_path,
-            destination_path,
-            symlinks=True,
+        backup.extract_tree(
+            source=source,
+            destination=destination,
         )

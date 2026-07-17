@@ -2,6 +2,7 @@ from pathlib import Path
 
 from hestia_import.mail.maildir import MaildirRestorer
 from hestia_import.mail.passwords import MailPasswordRestorer
+from hestia_import.services.backup import BackupService
 
 
 class MailAccountRestorer:
@@ -47,6 +48,7 @@ class MailAccountRestorer:
 
     def restore_maildir(
         self,
+        backup_file: str,
         source: str,
         user: str,
         domain: str,
@@ -61,7 +63,10 @@ class MailAccountRestorer:
             / username
         )
 
+        backup = BackupService(backup_file)
+
         self.maildir.restore(
+            backup=backup,
             source=source,
             destination=str(destination),
         )

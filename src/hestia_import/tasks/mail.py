@@ -30,7 +30,11 @@ class MailTasks:
     # Crear dominio de correo
     # ---------------------------------------------------------
 
-    def create_mail_domain(self, data: dict):
+    def create_mail_domain(
+        self,
+        data,
+        _plan,
+    ):
 
         return self.client.add_mail_domain(
             user=data["user"],
@@ -41,7 +45,11 @@ class MailTasks:
     # Crear cuenta
     # ---------------------------------------------------------
 
-    def create_mail_account(self, data: dict):
+    def create_mail_account(
+        self,
+        data,
+        _plan,
+    ):
 
         return self.client.add_mail_account(
             user=data["user"],
@@ -54,7 +62,11 @@ class MailTasks:
     # Restaurar contraseña
     # ---------------------------------------------------------
 
-    def restore_mail_password(self, data: dict):
+    def restore_mail_password(
+        self,
+        data,
+        _plan,
+    ):
 
         if self.runner.dry_run:
 
@@ -82,7 +94,11 @@ class MailTasks:
     # Restaurar Maildir
     # ---------------------------------------------------------
 
-    def restore_maildir(self, data: dict):
+    def restore_maildir(
+        self,
+        data,
+        _plan,
+    ):
 
         if self.runner.dry_run:
 
