@@ -48,7 +48,7 @@ class MailAccountRestorer:
 
     def restore_maildir(
         self,
-        backup_file: str,
+        backup: BackupService,
         source: str,
         user: str,
         domain: str,
@@ -62,8 +62,6 @@ class MailAccountRestorer:
             / domain
             / username
         )
-
-        backup = BackupService(backup_file)
 
         self.maildir.restore(
             backup=backup,

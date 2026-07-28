@@ -75,3 +75,28 @@ class HestiaInspector:
         )
 
         return result.returncode == 0
+
+    # ---------------------------------------------------------
+    # Cuenta Mail
+    # ---------------------------------------------------------
+
+    def mail_account_exists(
+        self,
+        user: str,
+        domain: str,
+        username: str,
+    ) -> bool:
+
+        result = subprocess.run(
+            [
+                "v-list-mail-account",
+                user,
+                domain,
+                username,
+                "json",
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+        return result.returncode == 0

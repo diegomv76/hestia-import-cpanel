@@ -1,9 +1,12 @@
+from pathlib import Path
+
 from rich.console import Console
 
 from hestia_import.executor.runner import CommandRunner
 from hestia_import.hestia.client import HestiaClient
 from hestia_import.mail.account_restore import MailAccountRestorer
 from hestia_import.models import MigrationContext
+from hestia_import.services.backup import BackupService
 
 console = Console()
 
@@ -18,11 +21,13 @@ class MailTasks:
         context: MigrationContext,
         client: HestiaClient,
         runner: CommandRunner,
+        backup: BackupService | None = None,
     ):
 
         self.context = context
         self.client = client
         self.runner = runner
+        self.backup = backup
 
         self.mail_restorer = MailAccountRestorer()
 
@@ -100,16 +105,51 @@ class MailTasks:
         _plan,
     ):
 
+        destination = (
+            Path("/home")
+            / data["user"]
+            / "mail"
+            / data["domain"]
+            / data["username"]
+        )
+
+        #
+        # Dry-run
+        #
         if self.runner.dry_run:
 
             return [
                 "#",
                 "restore_maildir",
-                data["username"],
+                data["source"],
+                str(destination),
             ]
 
+        #
+        # En ejecución real debe existir el BackupService
+        # compartido y preparado previamente.
+        #
+        if self.backup is None:
+            raise RuntimeError(
+                "BackupService no está disponible para restaurar el Maildir."
+            )
+
+        #
+        # Convertir:
+        #
+        # cpmove-reprearg/homedir/mail/dominio/usuario
+        #
+        # a:
+        #
+        # homedir/mail/dominio/usuario
+        #
+        source_relative = self._relative_backup_path(
+            data["source"]
+        )
+
         self.mail_restorer.restore_maildir(
-            source=data["source"],
+            backup=self.backup,
+            source=source_relative,
             user=data["user"],
             domain=data["domain"],
             username=data["username"],
@@ -121,3 +161,23 @@ class MailTasks:
         )
 
         return None
+
+    # ---------------------------------------------------------
+    # Convertir ruta del TAR a ruta relativa del temporal
+    # ---------------------------------------------------------
+
+    def _relative_backup_path(
+        self,
+        source: str,
+    ) -> str:
+
+        path = Path(source)
+
+        parts = path.parts
+
+        if len(parts) <= 1:
+            return source
+
+        return str(
+            Path(*parts[1:])
+        )

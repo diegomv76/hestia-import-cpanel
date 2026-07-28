@@ -1,15 +1,17 @@
+import os
+import shutil
+from pathlib import Path
+
 from rich.console import Console
 
 from hestia_import.executor.runner import CommandRunner
 from hestia_import.hestia.client import HestiaClient
 from hestia_import.hestia.inspector import HestiaInspector
-from hestia_import.mail.account_restore import MailAccountRestorer
-from hestia_import.services.backup import BackupService
 from hestia_import.models import (
     MigrationContext,
     MigrationTask,
 )
-
+from hestia_import.services.backup import BackupService
 from hestia_import.tasks.mail import MailTasks
 
 console = Console()
@@ -24,16 +26,16 @@ class HestiaExecutor:
         self,
         context: MigrationContext,
         dry_run: bool = True,
+        backup: BackupService | None = None,
     ):
 
         self.context = context
+        self.backup = backup
 
         self.client = HestiaClient()
 
         self.inspector = HestiaInspector()
 
-        self.mail_restorer = MailAccountRestorer()
-        
         self.runner = CommandRunner(
             dry_run=dry_run,
         )
@@ -42,6 +44,7 @@ class HestiaExecutor:
             context=self.context,
             client=self.client,
             runner=self.runner,
+            backup=self.backup,
         )
 
         self.handlers = {
@@ -56,6 +59,10 @@ class HestiaExecutor:
             "restore_web": self.restore_web,
             "install_ssl": self.install_ssl,
         }
+
+    # ---------------------------------------------------------
+    # Ejecutar tarea
+    # ---------------------------------------------------------
 
     def execute(
         self,
@@ -73,7 +80,8 @@ class HestiaExecutor:
             ):
 
                 console.print(
-                    f"[yellow]⏭ Usuario '{task.data['username']}' ya existe.[/yellow]"
+                    f"[yellow]⏭ Usuario "
+                    f"'{task.data['username']}' ya existe.[/yellow]"
                 )
                 return
 
@@ -85,7 +93,8 @@ class HestiaExecutor:
             ):
 
                 console.print(
-                    f"[yellow]⏭ Dominio '{task.data['domain']}' ya existe.[/yellow]"
+                    f"[yellow]⏭ Dominio "
+                    f"'{task.data['domain']}' ya existe.[/yellow]"
                 )
                 return
 
@@ -97,17 +106,41 @@ class HestiaExecutor:
             ):
 
                 console.print(
-                    f"[yellow]⏭ Dominio de correo '{task.data['domain']}' ya existe.[/yellow]"
+                    f"[yellow]⏭ Dominio de correo "
+                    f"'{task.data['domain']}' ya existe.[/yellow]"
                 )
                 return
 
-        handler = self.handlers.get(task.action)
+        elif task.action == "create_mail_account":
+
+            if self.inspector.mail_account_exists(
+                task.data["user"],
+                task.data["domain"],
+                task.data["username"],
+            ):
+
+                console.print(
+                    f"[yellow]⏭ Cuenta de correo "
+                    f"'{task.data['username']}@{task.data['domain']}' "
+                    f"ya existe.[/yellow]"
+                )
+                return
+
+        #
+        # Buscar handler
+        #
+        handler = self.handlers.get(
+            task.action
+        )
 
         if handler is None:
             raise ValueError(
                 f"Acción no soportada: {task.action}"
             )
 
+        #
+        # Ejecutar handler
+        #
         result = handler(
             task.data,
             plan,
@@ -146,24 +179,7 @@ class HestiaExecutor:
         _plan,
     ):
 
-
         return self.client.add_domain(
-            user=data["user"],
-            domain=data["domain"],
-        )
-
-    # ---------------------------------------------------------
-    # Dominio Mail
-    # ---------------------------------------------------------
-
-    def create_mail_domain(
-        self,
-        data: dict,
-        _plan,
-    ):
-
-
-        return self.client.add_mail_domain(
             user=data["user"],
             domain=data["domain"],
         )
@@ -178,96 +194,11 @@ class HestiaExecutor:
         _plan,
     ):
 
-
         return self.client.add_alias(
             user=data["user"],
             domain=data["domain"],
             alias=data["alias"],
         )
-
-    # ---------------------------------------------------------
-    # Cuenta Mail
-    # ---------------------------------------------------------
-
-    def create_mail_account(
-        self,
-        data: dict,
-        _plan,
-    ):
-
-
-        return self.client.add_mail_account(
-            user=data["user"],
-            domain=data["domain"],
-            username=data["username"],
-            password="<PASSWORD>",
-        )
-
-    # ---------------------------------------------------------
-    # Restaurar contraseña
-    # ---------------------------------------------------------
-
-    def restore_mail_password(
-        self,
-        data: dict,
-        _plan,
-    ):
-
-
-        if self.runner.dry_run:
-
-            return [
-                "#",
-                "restore_mail_password",
-                data["username"],
-            ]
-
-        self.mail_restorer.restore_password(
-            user=data["user"],
-            domain=data["domain"],
-            username=data["username"],
-            password_hash=data["password_hash"],
-        )
-
-        console.print(
-            f"[green]✔[/green] Contraseña restaurada para "
-            f"{data['username']}@{data['domain']}"
-        )
-
-        return None
-
-    # ---------------------------------------------------------
-    # Restaurar Maildir
-    # ---------------------------------------------------------
-
-    def restore_maildir(
-        self,
-        data: dict,
-        _plan,
-    ):
-
-
-        if self.runner.dry_run:
-
-            return [
-                "#",
-                "restore_maildir",
-                data["username"],
-            ]
-
-        self.mail_restorer.restore_maildir(
-            source=data["source"],
-            user=data["user"],
-            domain=data["domain"],
-            username=data["username"],
-        )
-
-        console.print(
-            f"[green]✔[/green] Maildir restaurado para "
-            f"{data['username']}@{data['domain']}"
-        )
-
-        return None
 
     # ---------------------------------------------------------
     # Base MySQL
@@ -278,7 +209,6 @@ class HestiaExecutor:
         data: dict,
         _plan,
     ):
-
 
         return self.client.add_database(
             user=data["user"],
@@ -297,12 +227,126 @@ class HestiaExecutor:
         _plan,
     ):
 
+        user = data["user"]
+        domain = data["domain"]
+        source = data["source"]
 
-        return [
-            "#",
-            "restore_web",
-            data["document_root"],
-        ]
+        destination = (
+            Path("/home")
+            / user
+            / "web"
+            / domain
+            / "public_html"
+        )
+
+        #
+        # Dry-run
+        #
+        if self.runner.dry_run:
+
+            return [
+                "#",
+                "restore_web",
+                source,
+                str(destination),
+            ]
+
+        #
+        # En ejecución real debe existir el BackupService
+        # preparado por commands/execute.py
+        #
+        if self.backup is None:
+            raise RuntimeError(
+                "BackupService no está disponible."
+            )
+
+        #
+        # Convertir la ruta guardada por el planner:
+        #
+        # cpmove-reprearg/homedir/public_html
+        #
+        # en una ruta relativa al root temporal:
+        #
+        # homedir/public_html
+        #
+        source_relative = self._relative_backup_path(
+            source
+        )
+
+        #
+        # Verificar origen
+        #
+        if not self.backup.exists(
+            source_relative
+        ):
+            raise FileNotFoundError(
+                f"No se encontró el directorio web "
+                f"en el backup temporal: {source_relative}"
+            )
+
+        #
+        # Restaurar public_html desde el backup temporal
+        #
+        self.backup.extract_tree(
+            source=source_relative,
+            destination=destination,
+        )
+
+        #
+        # Corregir propietario
+        #
+        for root, dirs, files in os.walk(
+            destination
+        ):
+
+            shutil.chown(
+                root,
+                user=user,
+                group=user,
+            )
+
+            for name in dirs:
+
+                shutil.chown(
+                    Path(root) / name,
+                    user=user,
+                    group=user,
+                )
+
+            for name in files:
+
+                shutil.chown(
+                    Path(root) / name,
+                    user=user,
+                    group=user,
+                )
+
+        console.print(
+            f"[green]✔[/green] "
+            f"Sitio web restaurado en {destination}"
+        )
+
+        return None
+
+    # ---------------------------------------------------------
+    # Convertir ruta del TAR a ruta relativa del temporal
+    # ---------------------------------------------------------
+
+    def _relative_backup_path(
+        self,
+        source: str,
+    ) -> str:
+
+        path = Path(source)
+
+        parts = path.parts
+
+        if len(parts) <= 1:
+            return source
+
+        return str(
+            Path(*parts[1:])
+        )
 
     # ---------------------------------------------------------
     # SSL
@@ -313,7 +357,6 @@ class HestiaExecutor:
         data: dict,
         _plan,
     ):
-
 
         return self.client.install_ssl(
             user=data["user"],

@@ -13,7 +13,7 @@ class MigrationPlanner:
     def create_plan(self, info: BackupInfo) -> MigrationPlan:
 
         plan = MigrationPlan(
-            backup_file=info.filename,
+            backup_file=info.path,
         )
 
         #
@@ -62,7 +62,18 @@ class MigrationPlanner:
         #
         # Alias
         #
+        default_aliases = {
+            f"www.{info.main_domain}",
+            f"mail.{info.main_domain}",
+        }
+
         for alias in info.aliases:
+
+            #
+            # Hestia crea automáticamente algunos alias.
+            #
+            if alias in default_aliases:
+                continue
 
             plan.tasks.append(
                 MigrationTask(
@@ -75,7 +86,6 @@ class MigrationPlanner:
                     },
                 )
             )
-
         #
         # Cuentas de correo
         #
@@ -157,7 +167,8 @@ class MigrationPlanner:
                 description="Restaurar archivos del sitio web",
                 data={
                     "user": info.username,
-                    "document_root": info.document_root,
+                    "domain": info.main_domain,
+                    "source": f"{info.root_dir}/homedir/public_html",
                 },
             )
         )

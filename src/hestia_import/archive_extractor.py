@@ -64,8 +64,6 @@ class ArchiveExtractor:
 
         destination_path = Path(destination)
 
-        if destination_path.exists():
-            shutil.rmtree(destination_path)
 
         destination_path.mkdir(
             parents=True,
