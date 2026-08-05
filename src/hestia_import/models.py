@@ -41,12 +41,29 @@ class Database:
     Base de datos encontrada en el backup.
     """
 
+    #
+    # Nombre de la base
+    #
     name: str
 
+    #
+    # Usuarios con permisos
+    #
     users: list[str] = field(default_factory=list)
 
+    #
+    # Ruta del dump SQL dentro del backup
+    #
+    dump_path: str = ""
+
+    #
+    # Tamaño del dump SQL
+    #
     size_bytes: int = 0
 
+    #
+    # Cantidad de tablas detectadas
+    #
     tables: int = 0
 
 
@@ -57,7 +74,6 @@ class MigrationTask:
     """
 
     action: str
-
     description: str
 
     #
@@ -80,7 +96,6 @@ class MigrationPlan:
     #
     # Tareas
     #
-
     tasks: list[MigrationTask] = field(default_factory=list)
 
 
@@ -91,10 +106,12 @@ class BackupInfo:
     # Información básica
     #
     filename: str
+
     #
     # Ruta completa del backup
     #
     path: str
+
     size: int
     username: str
     root_dir: str

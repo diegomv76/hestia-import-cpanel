@@ -5,36 +5,95 @@ import yaml
 
 
 class BackupArchive:
+    """
+    Capa de acceso a un backup de cPanel.
+
+    Centraliza todas las operaciones sobre el TAR para que el resto
+    de la aplicación nunca utilice tarfile directamente.
+    """
 
     def __init__(self, tar: tarfile.TarFile):
+
         self.tar = tar
 
         #
-        # Índice de todos los archivos
+        # Índice de miembros
         #
         self.members = {
             member.name: member
             for member in tar.getmembers()
         }
 
-    def exists(self, path: str) -> bool:
+    # ---------------------------------------------------------
+    # Existencia
+    # ---------------------------------------------------------
+
+    def exists(
+        self,
+        path: str,
+    ) -> bool:
+
         return path in self.members
 
-    def read_text(self, path: str):
+    # ---------------------------------------------------------
+    # Obtener TarInfo
+    # ---------------------------------------------------------
 
-        if path not in self.members:
+    def get_member(
+        self,
+        path: str,
+    ):
+
+        return self.members.get(path)
+
+    # ---------------------------------------------------------
+    # Leer bytes
+    # ---------------------------------------------------------
+
+    def read_bytes(
+        self,
+        path: str,
+    ):
+
+        member = self.get_member(path)
+
+        if member is None:
             return None
-
-        member = self.members[path]
 
         fp = self.tar.extractfile(member)
 
         if fp is None:
             return None
 
-        return fp.read().decode("utf-8", errors="ignore")
+        return fp.read()
 
-    def read_yaml(self, path: str):
+    # ---------------------------------------------------------
+    # Leer texto
+    # ---------------------------------------------------------
+
+    def read_text(
+        self,
+        path: str,
+    ):
+
+        data = self.read_bytes(path)
+
+        if data is None:
+            return None
+
+        return data.decode(
+            "utf-8",
+            errors="ignore",
+        )
+
+    # ---------------------------------------------------------
+    # YAML
+    # ---------------------------------------------------------
+
+    def read_yaml(
+        self,
+        path: str,
+    ):
 
         text = self.read_text(path)
 
@@ -43,7 +102,14 @@ class BackupArchive:
 
         return yaml.safe_load(text)
 
-    def read_json(self, path: str):
+    # ---------------------------------------------------------
+    # JSON
+    # ---------------------------------------------------------
+
+    def read_json(
+        self,
+        path: str,
+    ):
 
         text = self.read_text(path)
 
@@ -52,7 +118,30 @@ class BackupArchive:
 
         return json.loads(text)
 
-    def listdir(self, prefix: str):
+    # ---------------------------------------------------------
+    # Tamaño de un archivo
+    # ---------------------------------------------------------
+
+    def file_size(
+        self,
+        path: str,
+    ) -> int:
+
+        member = self.get_member(path)
+
+        if member is None:
+            return 0
+
+        return member.size
+
+    # ---------------------------------------------------------
+    # Listar
+    # ---------------------------------------------------------
+
+    def listdir(
+        self,
+        prefix: str,
+    ):
 
         prefix = prefix.rstrip("/") + "/"
 
@@ -65,7 +154,14 @@ class BackupArchive:
 
         return result
 
-    def walk(self, prefix: str):
+    # ---------------------------------------------------------
+    # Recorrer
+    # ---------------------------------------------------------
+
+    def walk(
+        self,
+        prefix: str,
+    ):
 
         prefix = prefix.rstrip("/") + "/"
 

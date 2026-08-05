@@ -83,16 +83,18 @@ class MySQLReader:
         # GRANT ALL PRIVILEGES
         #
         for match in re.finditer(
-            r"GRANT\s+ALL\s+PRIVILEGES\s+ON\s+`([^`]+)`\.\*",
+            r"GRANT\s+ALL\s+PRIVILEGES\s+ON\s+`([^`]+)`\.\*\s+TO\s+'([^']+)'",
             text,
             re.IGNORECASE,
         ):
 
-            name = match.group(1).replace("\\_", "_")
+            db_name = match.group(1).replace("\\_", "_")
+            user = match.group(2)
 
-            databases[name] = Database(name=name)
+            if db_name not in databases:
+                databases[db_name] = Database(name=db_name)
 
-        return sorted(
-            databases.values(),
-            key=lambda db: db.name,
-        )
+            if user not in databases[db_name].users:
+                databases[db_name].users.append(user)
+
+        return sorted(...)

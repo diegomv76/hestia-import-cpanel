@@ -5,7 +5,7 @@ from hestia_import.backup_archive import BackupArchive
 from hestia_import.models import BackupInfo
 from hestia_import.readers.mail import MailReader
 from hestia_import.readers.userdata import UserdataReader
-from hestia_import.readers.mysql import MySQLReader
+from hestia_import.mysql.reader import MySQLReader
 
 
 class CPanelBackupParser:
