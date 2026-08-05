@@ -2,6 +2,7 @@ LICENSE
 README.md
 pyproject.toml
 src/hestia_import/__init__.py
+src/hestia_import/archive_extractor.py
 src/hestia_import/backup_archive.py
 src/hestia_import/cli.py
 src/hestia_import/models.py
@@ -32,3 +33,5 @@ src/hestia_import/readers/mail.py
 src/hestia_import/readers/mysql.py
 src/hestia_import/readers/parser.py
 src/hestia_import/readers/userdata.py
+src/hestia_import/services/backup.py
+src/hestia_import/tasks/mail.py

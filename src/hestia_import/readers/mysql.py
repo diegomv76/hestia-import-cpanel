@@ -1,3 +1,4 @@
+from pathlib import Path
 import re
 
 from hestia_import.backup_archive import BackupArchive
@@ -11,9 +12,50 @@ class MySQLReader:
         self.root_dir = root_dir
 
     def read(self) -> list[Database]:
-        """
-        Lee el dump mysql.sql y detecta las bases de datos.
-        """
+
+        #
+        # Método preferido:
+        # mysql/*.sql
+        #
+        databases = self._read_mysql_directory()
+
+        if databases:
+            return databases
+
+        #
+        # Compatibilidad:
+        # mysql.sql
+        #
+        return self._read_mysql_sql()
+
+    # ---------------------------------------------------------
+
+    def _read_mysql_directory(self) -> list[Database]:
+
+        path = f"{self.root_dir}/mysql"
+
+        result = {}
+
+        for member in self.archive.walk(path):
+
+            if not member.isfile():
+                continue
+
+            if not member.name.endswith(".sql"):
+                continue
+
+            name = Path(member.name).stem
+
+            result[name] = Database(name=name)
+
+        return sorted(
+            result.values(),
+            key=lambda db: db.name,
+        )
+
+    # ---------------------------------------------------------
+
+    def _read_mysql_sql(self) -> list[Database]:
 
         path = f"{self.root_dir}/mysql.sql"
 
@@ -25,28 +67,32 @@ class MySQLReader:
         databases = {}
 
         #
-        # Buscar CREATE DATABASE
+        # CREATE DATABASE
         #
-        for line in text.splitlines():
-
-            line = line.strip()
-
-            if not line.upper().startswith("CREATE DATABASE"):
-                continue
-
-            #
-            # CREATE DATABASE `basedatos`
-            #
-            match = re.search(r"`([^`]+)`", line)
-
-            if not match:
-                continue
+        for match in re.finditer(
+            r"CREATE DATABASE.*?`([^`]+)`",
+            text,
+            re.IGNORECASE,
+        ):
 
             name = match.group(1)
 
             databases[name] = Database(name=name)
 
+        #
+        # GRANT ALL PRIVILEGES
+        #
+        for match in re.finditer(
+            r"GRANT\s+ALL\s+PRIVILEGES\s+ON\s+`([^`]+)`\.\*",
+            text,
+            re.IGNORECASE,
+        ):
+
+            name = match.group(1).replace("\\_", "_")
+
+            databases[name] = Database(name=name)
+
         return sorted(
             databases.values(),
-            key=lambda db: db.name
+            key=lambda db: db.name,
         )

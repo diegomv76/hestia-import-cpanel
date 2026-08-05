@@ -103,4 +103,8 @@ class CPanelBackupParser:
                 for account in info.mail_accounts
             )
 
+            info.total_databases = len(
+                info.databases
+            )
+            
             return info

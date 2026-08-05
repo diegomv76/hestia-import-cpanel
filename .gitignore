@@ -1,5 +1,23 @@
+# Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+
+# Logs
 *.log
-tmp/
+
+# Cache
 .cache/
+tmp/
+
+# Virtual Environment
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
