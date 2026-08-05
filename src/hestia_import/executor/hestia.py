@@ -4,6 +4,7 @@ from pathlib import Path
 
 from rich.console import Console
 
+from hestia_import.tasks.mysql import MySQLTasks
 from hestia_import.executor.runner import CommandRunner
 from hestia_import.hestia.client import HestiaClient
 from hestia_import.hestia.inspector import HestiaInspector
@@ -47,6 +48,13 @@ class HestiaExecutor:
             backup=self.backup,
         )
 
+        self.mysql = MySQLTasks(
+            context=self.context,
+            client=self.client,
+            runner=self.runner,
+            backup=self.backup,
+        )
+
         self.handlers = {
             "create_user": self.create_user,
             "create_domain": self.create_domain,
@@ -55,7 +63,8 @@ class HestiaExecutor:
             "create_mail_account": self.mail.create_mail_account,
             "restore_mail_password": self.mail.restore_mail_password,
             "restore_maildir": self.mail.restore_maildir,
-            "create_database": self.create_database,
+            "create_database": self.mysql.create_database,
+            "restore_database": self.mysql.restore_database,
             "restore_web": self.restore_web,
             "install_ssl": self.install_ssl,
         }
@@ -200,22 +209,6 @@ class HestiaExecutor:
             alias=data["alias"],
         )
 
-    # ---------------------------------------------------------
-    # Base MySQL
-    # ---------------------------------------------------------
-
-    def create_database(
-        self,
-        data: dict,
-        _plan,
-    ):
-
-        return self.client.add_database(
-            user=data["user"],
-            database=data["database"],
-            dbuser="<DBUSER>",
-            password="<PASSWORD>",
-        )
 
     # ---------------------------------------------------------
     # Restaurar Web

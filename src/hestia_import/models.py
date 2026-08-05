@@ -34,6 +34,33 @@ class MailAccount:
     size_bytes: int = 0
     folders: list[str] = field(default_factory=list)
 
+@dataclass
+class DatabaseUser:
+    """
+    Usuario MySQL asociado a una base.
+    """
+
+    #
+    # Nombre del usuario
+    #
+    name: str
+
+    #
+    # Password generado durante la migración
+    #
+    password: str = ""
+
+    #
+    # Host permitido
+    #
+    host: str = "localhost"
+
+    #
+    # Privilegios
+    #
+    privileges: list[str] = field(default_factory=list)
+
+
 
 @dataclass
 class Database:
@@ -49,7 +76,7 @@ class Database:
     #
     # Usuarios con permisos
     #
-    users: list[str] = field(default_factory=list)
+    users: list[DatabaseUser] = field(default_factory=list)
 
     #
     # Ruta del dump SQL dentro del backup

@@ -1,9 +1,12 @@
 from hestia_import.backup_archive import BackupArchive
-from hestia_import.models import Database
+from hestia_import.models import (
+    Database,
+    DatabaseUser,
+)
 
 from hestia_import.mysql.discover import DatabaseDiscoverer
-from hestia_import.mysql.grants import DatabaseGrantReader
 from hestia_import.mysql.dump import DatabaseDumpInspector
+from hestia_import.mysql.grants import DatabaseGrantReader
 
 
 class MySQLReader:
@@ -58,10 +61,18 @@ class MySQLReader:
 
             info = self.dump.inspect(name)
 
+            #
+            # Convertir usuarios en objetos DatabaseUser
+            #
+            users = [
+                DatabaseUser(name=username)
+                for username in grants.get(name, [])
+            ]
+
             databases.append(
                 Database(
                     name=name,
-                    users=grants.get(name, []),
+                    users=users,
                     dump_path=info["dump_path"] or "",
                     size_bytes=info["size_bytes"],
                     tables=info["tables"],

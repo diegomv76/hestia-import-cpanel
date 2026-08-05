@@ -104,14 +104,27 @@ def analyze(backup: str):
                 console.print(f"[bold green]✔ {db.name}[/bold green]")
 
                 if db.users:
-                    console.print(f"    Usuarios...... {', '.join(db.users)}")
+
+                    users = ", ".join(
+                        user.name
+                        for user in db.users
+                    )
+
+                    console.print(
+                        f"    Usuarios...... {users}"
+                    )
 
                 if db.tables:
-                    console.print(f"    Tablas........ {db.tables}")
+                    console.print(
+                        f"    Tablas........ {db.tables}"
+                    )
 
                 if db.size_bytes:
                     size_mb = db.size_bytes / 1024 / 1024
-                    console.print(f"    Tamaño........ {size_mb:.2f} MB")
+
+                    console.print(
+                        f"    Tamaño........ {size_mb:.2f} MB"
+                    )
 
                 console.print()
 
@@ -120,7 +133,10 @@ def analyze(backup: str):
             )
 
         else:
-            console.print("[yellow]No se encontraron bases de datos.[/yellow]")
+
+            console.print(
+                "[yellow]No se encontraron bases de datos.[/yellow]"
+            )
 
         #
         # Resumen

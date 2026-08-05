@@ -156,7 +156,27 @@ class MigrationPlanner:
                         "users": db.users,
                     },
                 )
+
+        )
+
+        #
+        # Restaurar el dump
+        #
+
+            plan.tasks.append(
+                MigrationTask(
+                    action="restore_database",
+                    description=f"Restaurar base '{db.name}'",
+                    data={
+                        "user": info.username,
+                        "database": db.name,
+                        "dump_path": db.dump_path,
+                        "users": db.users,
+                    },
+                 )
             )
+
+
 
         #
         # Restaurar sitio
