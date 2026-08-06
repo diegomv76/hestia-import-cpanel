@@ -214,10 +214,22 @@ class BackupService:
                 "El backup todavía no fue preparado."
             )
 
-        return (
-            self.root_dir
-            / relative_path.lstrip("/")
+        path = Path(
+            relative_path.lstrip("/")
         )
+
+        #
+        # Si la ruta ya contiene el directorio raíz
+        # (ej: cpmove-usuario/mysql/db.sql),
+        # eliminarlo para evitar duplicarlo.
+        #
+        if path.parts:
+
+            if path.parts[0] == self.root_dir.name:
+
+                path = Path(*path.parts[1:])
+
+        return self.root_dir / path
 
     # ---------------------------------------------------------
     # Verificar existencia

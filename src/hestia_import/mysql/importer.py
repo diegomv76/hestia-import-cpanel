@@ -38,6 +38,7 @@ class DatabaseImporter:
 
         with dump_file.open("rb") as fp:
 
+
             result = subprocess.run(
                 command,
                 stdin=fp,

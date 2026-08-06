@@ -41,9 +41,14 @@ class DatabaseUser:
     """
 
     #
-    # Nombre del usuario
+    # Nombre original (backup cPanel)
     #
     name: str
+
+    #
+    # Nombre que tendrá en Hestia
+    #
+    hestia_name: str = ""
 
     #
     # Password generado durante la migración
@@ -61,7 +66,6 @@ class DatabaseUser:
     privileges: list[str] = field(default_factory=list)
 
 
-
 @dataclass
 class Database:
     """
@@ -69,9 +73,14 @@ class Database:
     """
 
     #
-    # Nombre de la base
+    # Nombre original (backup cPanel)
     #
     name: str
+
+    #
+    # Nombre que tendrá en Hestia
+    #
+    hestia_name: str = ""
 
     #
     # Usuarios con permisos
@@ -92,7 +101,6 @@ class Database:
     # Cantidad de tablas detectadas
     #
     tables: int = 0
-
 
 @dataclass
 class MigrationTask:

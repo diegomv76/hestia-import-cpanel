@@ -27,6 +27,15 @@ src/hestia_import/hestia/inspector.py
 src/hestia_import/mail/account_restore.py
 src/hestia_import/mail/maildir.py
 src/hestia_import/mail/passwords.py
+src/hestia_import/mysql/__init__.py
+src/hestia_import/mysql/discover.py
+src/hestia_import/mysql/dump.py
+src/hestia_import/mysql/grants.py
+src/hestia_import/mysql/importer.py
+src/hestia_import/mysql/password_generator.py
+src/hestia_import/mysql/reader.py
+src/hestia_import/mysql/registry.py
+src/hestia_import/mysql/restore.py
 src/hestia_import/readers/__init__.py
 src/hestia_import/readers/cli.py
 src/hestia_import/readers/mail.py
@@ -35,3 +44,4 @@ src/hestia_import/readers/parser.py
 src/hestia_import/readers/userdata.py
 src/hestia_import/services/backup.py
 src/hestia_import/tasks/mail.py
+src/hestia_import/tasks/mysql.py

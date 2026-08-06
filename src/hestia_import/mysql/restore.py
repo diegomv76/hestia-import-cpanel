@@ -49,7 +49,7 @@ class DatabaseRestorer:
 
         self.importer.import_dump(
             dump_file=dump_file,
-            database=database.name,
+            database=database.hestia_name,
             user=db_user,
             password=db_password,
             host=host,

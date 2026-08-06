@@ -4,6 +4,7 @@ from hestia_import.executor.runner import CommandRunner
 from hestia_import.hestia.client import HestiaClient
 from hestia_import.models import (
     Database,
+    DatabaseUser,
     MigrationContext,
 )
 from hestia_import.mysql.restore import DatabaseRestorer
@@ -42,11 +43,24 @@ class MySQLTasks:
         _plan,
     ):
 
+        database: Database = data["database"]
+
+        if not database.users:
+            raise RuntimeError(
+                f"La base '{database.name}' no posee usuarios."
+            )
+
+        #
+        # Por ahora utilizamos el primer usuario.
+        #
+        user: DatabaseUser = database.users[0]
+
+
         return self.client.add_database(
             user=data["user"],
-            database=data["database"],
-            dbuser=data["dbuser"],
-            password=data["password"],
+            database=database.name,
+            dbuser=user.name,
+            password=user.password,
         )
 
     # ---------------------------------------------------------
@@ -59,29 +73,34 @@ class MySQLTasks:
         _plan,
     ):
 
+        database: Database = data["database"]
+
+        if not database.users:
+            raise RuntimeError(
+                f"La base '{database.name}' no posee usuarios."
+            )
+
+        user: DatabaseUser = database.users[0]
+
         if self.runner.dry_run:
 
             return [
                 "#",
                 "restore_database",
-                data["database"],
+                database.hestia_name,
             ]
 
-        database = Database(
-            name=data["database"],
-            dump_path=data["dump_path"],
-        )
 
         self.restorer.restore(
             backup=self.backup,
             database=database,
-            db_user=data["dbuser"],
-            db_password=data["password"],
+            db_user=user.hestia_name,
+            db_password=user.password,
         )
 
         console.print(
             f"[green]✔[/green] Base restaurada: "
-            f"{database.name}"
+            f"{database.hestia_name}"
         )
 
         return None

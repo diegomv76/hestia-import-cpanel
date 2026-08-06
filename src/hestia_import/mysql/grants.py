@@ -58,11 +58,5 @@ class DatabaseGrantReader:
             if user not in grants[database]:
                 grants[database].append(user)
 
-        #
-        # Ordenar usuarios
-        #
-        for database in grants:
-
-            grants[database].sort()
 
         return grants

@@ -4,6 +4,7 @@ from hestia_import.models import (
     MigrationTask,
 )
 
+from hestia_import.mysql.password_generator import PasswordGenerator
 
 class MigrationPlanner:
     """
@@ -15,6 +16,8 @@ class MigrationPlanner:
         plan = MigrationPlan(
             backup_file=info.path,
         )
+
+        password_generator = PasswordGenerator()
 
         #
         # Usuario
@@ -86,6 +89,7 @@ class MigrationPlanner:
                     },
                 )
             )
+
         #
         # Cuentas de correo
         #
@@ -146,38 +150,54 @@ class MigrationPlanner:
         #
         for db in info.databases:
 
+
+            #
+            # Calcular nombres en Hestia
+            #
+            db.hestia_name = (
+                f"{info.username}_{db.name}"
+            )
+
+
+            for user in db.users:
+
+                user.hestia_name = (
+                    f"{info.username}_{user.name}"
+                )
+
+                #
+                # Generar contraseña una única vez.
+                #
+                if not user.password:
+                    user.password = password_generator.generate()
+
+            #
+            # Crear base de datos
+            #
             plan.tasks.append(
                 MigrationTask(
                     action="create_database",
                     description=f"Crear base '{db.name}'",
                     data={
                         "user": info.username,
-                        "database": db.name,
-                        "users": db.users,
+                        "database": db,
                     },
                 )
+            )
 
-        )
-
-        #
-        # Restaurar el dump
-        #
-
+            #
+            # Restaurar dump
+            #
             plan.tasks.append(
                 MigrationTask(
                     action="restore_database",
                     description=f"Restaurar base '{db.name}'",
                     data={
                         "user": info.username,
-                        "database": db.name,
-                        "dump_path": db.dump_path,
-                        "users": db.users,
+                        "database": db,
                     },
-                 )
+                )
             )
-
-
-
         #
         # Restaurar sitio
         #

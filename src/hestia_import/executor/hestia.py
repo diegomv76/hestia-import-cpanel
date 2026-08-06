@@ -133,6 +133,20 @@ class HestiaExecutor:
                     f"'{task.data['username']}@{task.data['domain']}' "
                     f"ya existe.[/yellow]"
                 )
+
+        elif task.action == "create_database":
+
+            database = task.data["database"]
+
+            if self.inspector.database_exists(
+                task.data["user"],
+                database.hestia_name,
+            ):
+
+                console.print(
+                    f"[yellow]⏭ Base de datos "
+                    f"'{database.name}' ya existe.[/yellow]"
+                )
                 return
 
         #

@@ -100,3 +100,26 @@ class HestiaInspector:
         )
 
         return result.returncode == 0
+
+    # ---------------------------------------------------------
+    # Base MySQL
+    # ---------------------------------------------------------
+
+    def database_exists(
+        self,
+        user: str,
+        database: str,
+    ) -> bool:
+
+        result = subprocess.run(
+            [
+                "v-list-database",
+                user,
+                database,
+                "json",
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+        return result.returncode == 0
