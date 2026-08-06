@@ -123,3 +123,26 @@ class HestiaInspector:
         )
 
         return result.returncode == 0
+
+    # ---------------------------------------------------------
+    # Zona DNS
+    # ---------------------------------------------------------
+
+    def dns_domain_exists(
+        self,
+        user: str,
+        domain: str,
+    ) -> bool:
+
+        result = subprocess.run(
+            [
+                "v-list-dns-domain",
+                user,
+                domain,
+                "json",
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+        return result.returncode == 0

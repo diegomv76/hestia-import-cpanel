@@ -14,6 +14,7 @@ from hestia_import.models import (
 )
 from hestia_import.services.backup import BackupService
 from hestia_import.tasks.mail import MailTasks
+from hestia_import.tasks.dns import DNSTasks
 
 console = Console()
 
@@ -48,6 +49,12 @@ class HestiaExecutor:
             backup=self.backup,
         )
 
+        self.dns = DNSTasks(
+            context=self.context,
+            client=self.client,
+            runner=self.runner,
+        )
+
         self.mysql = MySQLTasks(
             context=self.context,
             client=self.client,
@@ -58,6 +65,7 @@ class HestiaExecutor:
         self.handlers = {
             "create_user": self.create_user,
             "create_domain": self.create_domain,
+            "create_dns_domain": self.dns.create_dns_domain,
             "create_mail_domain": self.mail.create_mail_domain,
             "create_alias": self.create_alias,
             "create_mail_account": self.mail.create_mail_account,
@@ -103,6 +111,19 @@ class HestiaExecutor:
 
                 console.print(
                     f"[yellow]⏭ Dominio "
+                    f"'{task.data['domain']}' ya existe.[/yellow]"
+                )
+                return
+
+        elif task.action == "create_dns_domain":
+
+            if self.inspector.dns_domain_exists(
+                task.data["user"],
+                task.data["domain"],
+        ):
+
+                console.print(
+                    f"[yellow]⏭ Zona DNS "
                     f"'{task.data['domain']}' ya existe.[/yellow]"
                 )
                 return

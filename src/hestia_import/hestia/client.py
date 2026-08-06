@@ -104,3 +104,21 @@ class HestiaClient:
             user,
             domain,
         ]
+
+    # ---------------------------------------------------------
+    # Zona DNS
+    # ---------------------------------------------------------
+
+    def add_dns_domain(
+        self,
+        user: str,
+        domain: str,
+        ip: str,
+    ) -> list[str]:
+
+        return [
+            "v-add-dns-domain",
+            user,
+            domain,
+            ip,
+        ]

@@ -49,6 +49,21 @@ class MigrationPlanner:
         )
 
         #
+        # Zona DNS
+        #
+        plan.tasks.append(
+            MigrationTask(
+                action="create_dns_domain",
+                description=f"Crear zona DNS '{info.main_domain}'",
+                data={
+                    "user": info.username,
+                    "domain": info.main_domain,
+                    "ip": info.ip,
+                },
+            )
+        )
+
+        #
         # Dominio de correo
         #
         plan.tasks.append(

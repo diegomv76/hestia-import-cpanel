@@ -103,6 +103,27 @@ class Database:
     tables: int = 0
 
 @dataclass
+class DNSRecord:
+    """
+    Registro DNS.
+    """
+
+    name: str
+    type: str
+    value: str
+    ttl: int = 14400
+    priority: int = 0
+
+@dataclass
+class DNSZone:
+    """
+    Zona DNS.
+    """
+
+    domain: str
+    records: list[DNSRecord] = field(default_factory=list)
+
+@dataclass
 class MigrationTask:
     """
     Una tarea del plan de migración.
@@ -187,6 +208,10 @@ class BackupInfo:
     total_mail_size: int = 0
     total_databases: int = 0
 
+    #
+    # Zona DNS
+    #
+    dns_zone: DNSZone | None = None
 
 @dataclass
 class MigrationContext:
