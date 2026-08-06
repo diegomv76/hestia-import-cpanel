@@ -213,6 +213,7 @@ class BackupInfo:
     #
     dns_zone: DNSZone | None = None
 
+
 @dataclass
 class MigrationContext:
     """

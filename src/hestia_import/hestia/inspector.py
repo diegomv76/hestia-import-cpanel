@@ -146,3 +146,68 @@ class HestiaInspector:
         )
 
         return result.returncode == 0
+
+    # ---------------------------------------------------------
+    # IP principal del servidor
+    # ---------------------------------------------------------
+
+    def default_ip(self) -> str:
+
+        result = subprocess.run(
+            [
+                "v-list-sys-ips",
+                "json",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+
+        import json
+
+        data = json.loads(result.stdout)
+
+        #
+        # Devuelve la primera IP compartida encontrada.
+        #
+        for ip in data.keys():
+            return ip
+
+        raise RuntimeError(
+            "No se encontró ninguna IP en Hestia."
+        )
+
+    # ---------------------------------------------------------
+    # IP principal del servidor
+    # ---------------------------------------------------------
+
+    def default_ip(
+        self,
+    ) -> str:
+
+        import json
+
+        result = subprocess.run(
+            [
+                "v-list-sys-ips",
+                "json",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+
+        data = json.loads(
+            result.stdout
+        )
+
+        #
+        # Primera IP configurada
+        #
+        for ip in data:
+
+            return ip
+
+        raise RuntimeError(
+            "No se encontró ninguna IP configurada en Hestia."
+        )

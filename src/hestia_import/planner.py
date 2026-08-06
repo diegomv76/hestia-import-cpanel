@@ -58,7 +58,6 @@ class MigrationPlanner:
                 data={
                     "user": info.username,
                     "domain": info.main_domain,
-                    "ip": info.ip,
                 },
             )
         )

@@ -1,7 +1,7 @@
 from hestia_import.executor.runner import CommandRunner
 from hestia_import.hestia.client import HestiaClient
 from hestia_import.models import MigrationContext
-
+from hestia_import.hestia.inspector import HestiaInspector
 
 class DNSTasks:
     """
@@ -18,6 +18,7 @@ class DNSTasks:
         self.context = context
         self.client = client
         self.runner = runner
+        self.inspector = HestiaInspector()
 
     # ---------------------------------------------------------
     # Crear zona DNS
@@ -32,5 +33,5 @@ class DNSTasks:
         return self.client.add_dns_domain(
             user=data["user"],
             domain=data["domain"],
-            ip=data["ip"],
+            ip=self.inspector.default_ip(),
         )
